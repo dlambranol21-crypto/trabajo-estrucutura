@@ -1,0 +1,213 @@
+import java.util.*;
+
+public class Main {
+
+    public static void main(String[] args) {
+
+
+    // ================= PRIM =================
+    static void prim() {
+        int[][] g = {
+            {0,6,1,5,0,0},
+            {6,0,2,0,5,0},
+            {1,2,0,2,6,0},
+            {5,0,2,0,0,4},
+            {0,5,6,0,0,3},
+            {0,0,0,4,3,0}
+        };
+
+        boolean[] visited = new boolean[6];
+        visited[0] = true;
+
+        int total = 0;
+
+        for (int k = 0; k < 5; k++) {
+            int min = 999, x = 0, y = 0;
+
+            for (int i = 0; i < 6; i++) {
+                if (visited[i]) {
+                    for (int j = 0; j < 6; j++) {
+                        if (!visited[j] && g[i][j] != 0 && g[i][j] < min) {
+                            min = g[i][j];
+                            x = i;
+                            y = j;
+                        }
+                    }
+                }
+            }
+
+            System.out.println(x + " - " + y + " = " + min);
+            total += min;
+            visited[y] = true;
+        }
+
+        System.out.println("Costo total: " + total);
+    }
+
+    // ================= KRUSKAL =================
+    static void kruskal() {
+        int[][] edges = {
+            {0,2,1},{1,2,2},{2,3,2},{4,5,3},{3,5,4},
+            {0,3,5},{1,4,5},{0,1,6},{2,4,6}
+        };
+
+        int[] parent = new int[6];
+        for (int i = 0; i < 6; i++) parent[i] = i;
+
+        int total = 0;
+
+        for (int i = 0; i < edges.length; i++) {
+            int a = find(parent, edges[i][0]);
+            int b = find(parent, edges[i][1]);
+
+            if (a != b) {
+                System.out.println(edges[i][0] + " - " + edges[i][1]);
+                total += edges[i][2];
+                parent[a] = b;
+            }
+        }
+
+        System.out.println("Costo total: " + total);
+    }
+
+    static int find(int[] parent, int i) {
+        if (parent[i] == i) return i;
+        return find(parent, parent[i]);
+    }
+
+    // ================= BFS =================
+    static void bfs() {
+        List<List<Integer>> g = new ArrayList<>();
+
+        for (int i = 0; i < 6; i++) g.add(new ArrayList<>());
+
+        g.get(0).add(1); g.get(0).add(2);
+        g.get(1).add(3);
+        g.get(2).add(3);
+        g.get(3).add(4);
+        g.get(4).add(5);
+
+        int start = 0, end = 5;
+
+        Queue<Integer> q = new LinkedList<>();
+        boolean[] visited = new boolean[6];
+        int[] parent = new int[6];
+
+        Arrays.fill(parent, -1);
+
+        q.add(start);
+        visited[start] = true;
+
+        while (!q.isEmpty()) {
+            int n = q.poll();
+
+            for (int next : g.get(n)) {
+                if (!visited[next]) {
+                    visited[next] = true;
+                    parent[next] = n;
+                    q.add(next);
+                }
+            }
+        }
+
+        List<Integer> path = new ArrayList<>();
+        for (int i = end; i != -1; i = parent[i]) path.add(i);
+
+        Collections.reverse(path);
+
+        System.out.println("Camino: " + path);
+    }
+
+    // ================= DIJKSTRA =================
+    static void dijkstra() {
+        int[][] g = {
+            {0,10,0,0,3},
+            {0,0,2,0,4},
+            {0,0,0,9,0},
+            {0,0,7,0,0},
+            {0,0,8,2,0}
+        };
+
+        int[] dist = new int[5];
+        boolean[] visited = new boolean[5];
+
+        for (int i = 0; i < 5; i++) dist[i] = 999;
+
+        dist[0] = 0;
+
+        for (int i = 0; i < 5; i++) {
+            int min = 999, u = 0;
+
+            for (int j = 0; j < 5; j++) {
+                if (!visited[j] && dist[j] < min) {
+                    min = dist[j];
+                    u = j;
+                }
+            }
+
+            visited[u] = true;
+
+            for (int v = 0; v < 5; v++) {
+                if (g[u][v] != 0 && dist[u] + g[u][v] < dist[v]) {
+                    dist[v] = dist[u] + g[u][v];
+                }
+            }
+        }
+
+        for (int i = 0; i < 5; i++)
+            System.out.println("0 -> " + i + " = " + dist[i]);
+    }
+
+    // ================= FLOYD =================
+    static void floyd() {
+        int INF = 999;
+
+        int[][] g = {
+            {0,10,INF,INF,3},
+            {INF,0,2,INF,4},
+            {INF,INF,0,9,INF},
+            {INF,INF,7,0,INF},
+            {INF,INF,8,2,0}
+        };
+
+        int n = 5;
+
+        for (int k = 0; k < n; k++)
+            for (int i = 0; i < n; i++)
+                for (int j = 0; j < n; j++)
+                    if (g[i][k] + g[k][j] < g[i][j])
+                        g[i][j] = g[i][k] + g[k][j];
+
+        System.out.println("Matriz de distancias:");
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++)
+                System.out.print(g[i][j] + " ");
+            System.out.println();
+        }
+    }
+
+    // ================= WARSHALL =================
+    static void warshall() {
+        int[][] g = {
+            {0,1,0,0},
+            {0,0,1,0},
+            {1,0,0,1},
+            {0,0,0,0}
+        };
+
+        int n = 4;
+
+        for (int k = 0; k < n; k++)
+            for (int i = 0; i < n; i++)
+                for (int j = 0; j < n; j++)
+                    if (g[i][j] == 0)
+                        g[i][j] = (g[i][k] == 1 && g[k][j] == 1) ? 1 : 0;
+
+        System.out.println("Matriz de alcanzabilidad:");
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++)
+                System.out.print(g[i][j] + " ");
+            System.out.println();
+        }
+    }
+}
