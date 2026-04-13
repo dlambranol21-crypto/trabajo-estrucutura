@@ -1,3 +1,30 @@
+# Proyecto: Algoritmos de Grafos en Java
+
+Este proyecto implementa diferentes algoritmos vistos en clase:
+
+## Algoritmos incluidos
+- Prim (Árbol de expansión mínima)
+- Kruskal
+- BFS (Búsqueda en anchura)
+- Dijkstra
+- Floyd-Warshall
+- Warshall
+
+## Lenguaje
+Java
+
+## Cómo ejecutar
+1. Abrir el archivo Main.java
+2. Compilar:
+   javac Main.java
+3. Ejecutar:
+   java Main
+
+## Autor
+Deivis Lambrano
+
+///////////////////////////////
+
 import java.util.*;
 
 public class Main {
@@ -5,7 +32,7 @@ public class Main {
     public static void main(String[] args) {
 
 
-    // ================= PRIM =================
+    /// ================= PRIM =================
     static void prim() {
         int[][] g = {
             {0,6,1,5,0,0},
